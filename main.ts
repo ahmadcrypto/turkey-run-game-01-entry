@@ -6,9 +6,13 @@
 
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
-const repoRoot = process.cwd();
+// Folder beside this file, NOT process.cwd(): the grader runs
+// `node /bot/main.ts` from another working directory, so cwd-based
+// paths fail there with ENOENT (that is what rejected round 1).
+const repoRoot = fileURLToPath(new URL('.', import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(outDir, { recursive: true });
@@ -24,6 +28,7 @@ const dossier = buildDossier(outDir, {
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
   game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
 });
 writeFileSync(join(outDir, 'dossier.json'), dossier);
 console.log(`Turkey Run entry written to ${outDir} (dossier ${dossier.length} bytes)`);
